@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 
 import { HlmSidebarImports } from '@spartan-ng/helm/sidebar';
@@ -11,12 +11,18 @@ import {
   lucideBuilding2,
   lucideUser,
   lucideUsers,
-  lucideSettings,
   lucideBell,
   lucideBadgeCheck,
   lucideLogOut,
   lucideChevronsUpDown,
+  lucideChevronRight,
+  lucideSun,
+  lucideMoon,
+  lucideMonitor,
+  lucideCheck,
 } from '@ng-icons/lucide';
+
+import { ThemeService, ThemeMode } from './theme.service';
 
 @Component({
   selector: 'app-sidebar',
@@ -100,6 +106,7 @@ import {
                 <ng-icon name="lucideChevronsUpDown" class="ml-auto" />
               </button>
 
+              <!-- Main user menu -->
               <ng-template #userMenu>
                 <div hlmDropdownMenu class="w-60">
 
@@ -113,14 +120,26 @@ import {
                   <div hlmDropdownMenuSeparator></div>
 
                   <div hlmDropdownMenuGroup>
+                    <!-- Account -->
                     <button hlmDropdownMenuItem routerLink="/settings">
                       <ng-icon name="lucideBadgeCheck" />
                       Account
                     </button>
-                    <button hlmDropdownMenuItem routerLink="/settings">
-                      <ng-icon name="lucideSettings" />
-                      Settings
+
+                    <!-- Theme submenu trigger -->
+                    <button
+                      hlmDropdownMenuItem
+                      type="button"
+                      [hlmDropdownMenuTrigger]="themeMenu"
+                      side="right"
+                      align="start"
+                    >
+                      <ng-icon [name]="theme.isDark() ? 'lucideMoon' : 'lucideSun'" />
+                      Theme
+                      <ng-icon name="lucideChevronRight" class="ml-auto" />
                     </button>
+
+                    <!-- Notifications -->
                     <button hlmDropdownMenuItem>
                       <ng-icon name="lucideBell" />
                       Notifications
@@ -129,11 +148,31 @@ import {
 
                   <div hlmDropdownMenuSeparator></div>
 
+                  <!-- Log out -->
                   <button hlmDropdownMenuItem (click)="logout()">
                     <ng-icon name="lucideLogOut" />
                     Log out
                   </button>
 
+                </div>
+              </ng-template>
+
+              <!-- Theme submenu: Light / Dark / System -->
+              <ng-template #themeMenu>
+                <div hlmDropdownMenu class="w-40">
+                  @for (option of THEME_OPTIONS; track option.value) {
+                    <button
+                      hlmDropdownMenuItem
+                      type="button"
+                      (click)="theme.setMode(option.value)"
+                    >
+                      <ng-icon [name]="option.icon" />
+                      {{ option.label }}
+                      @if (theme.mode() === option.value) {
+                        <ng-icon name="lucideCheck" class="ml-auto" />
+                      }
+                    </button>
+                  }
                 </div>
               </ng-template>
 
@@ -156,15 +195,20 @@ import {
       lucideBuilding2,
       lucideUser,
       lucideUsers,
-      lucideSettings,
       lucideBell,
       lucideBadgeCheck,
       lucideLogOut,
       lucideChevronsUpDown,
+      lucideChevronRight,
+      lucideSun,
+      lucideMoon,
+      lucideMonitor,
+      lucideCheck,
     }),
   ],
 })
 export class AppSidebar {
+  protected readonly theme = inject(ThemeService);
 
   // Replace with your real auth service / user state
   protected readonly user = signal({
@@ -172,6 +216,12 @@ export class AppSidebar {
     email: 'shailesh.sathe@tatapower.com',
     role: 'Admin',
   });
+
+  protected readonly THEME_OPTIONS: { value: ThemeMode; label: string; icon: string }[] = [
+    { value: 'light', label: 'Light', icon: 'lucideSun' },
+    { value: 'dark', label: 'Dark', icon: 'lucideMoon' },
+    { value: 'system', label: 'System', icon: 'lucideMonitor' },
+  ];
 
   protected initials() {
     return this.user()
@@ -188,31 +238,10 @@ export class AppSidebar {
   }
 
   protected readonly NAV_ITEMS = [
-    {
-      title: 'Home',
-      url: '/',
-      icon: 'lucideHouse',
-    },
-    {
-      title: 'Companies List',
-      url: '/companies',
-      icon: 'lucideBuilding',
-    },
-    {
-      title: 'Directors List',
-      url: '/directors',
-      icon: 'lucideUser',
-    },
-    {
-      title: 'My Directors',
-      url: '/my-directors',
-      icon: 'lucideUsers',
-    },
-    {
-      title: 'My Companies',
-      url: '/my-companies',
-      icon: 'lucideBuilding2',
-    },
+    { title: 'Home', url: '/', icon: 'lucideHouse' },
+    { title: 'Companies List', url: '/companies', icon: 'lucideBuilding' },
+    { title: 'Directors List', url: '/directors', icon: 'lucideUser' },
+    { title: 'My Directors', url: '/my-directors', icon: 'lucideUsers' },
+    { title: 'My Companies', url: '/my-companies', icon: 'lucideBuilding2' },
   ];
-
 }
