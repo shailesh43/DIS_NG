@@ -1,1 +1,308 @@
-<p>home works!</p>
+
+<div class="min-h-screen space-y-6 bg-slate-50 p-6">
+
+  <!-- Header -->
+  <section class="flex flex-wrap items-center justify-between gap-4">
+    <div>
+      <h1 class="text-2xl font-semibold tracking-tight text-slate-900">
+        Welcome back, {{ user.name }}
+      </h1>
+      <p class="mt-1 text-sm text-slate-500">
+        {{ user.company }} · Corporate Governance Dashboard
+      </p>
+    </div>
+
+    <div class="flex items-center gap-3">
+      <button
+        type="button"
+        (click)="exportData()"
+        class="flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100"
+      >
+        <ng-icon name="lucideDownload" />
+        Export
+      </button>
+
+      <button
+        type="button"
+        (click)="addCompany()"
+        class="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
+      >
+        <ng-icon name="lucidePlus" />
+        Add Company
+      </button>
+
+      <div class="flex size-10 items-center justify-center rounded-full bg-blue-100 text-sm font-semibold text-blue-700">
+        {{ user.initials }}
+      </div>
+    </div>
+  </section>
+
+  <!-- Search -->
+  <section class="relative max-w-xl">
+    <ng-icon
+      name="lucideSearch"
+      class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+    />
+
+    <input
+      type="search"
+      placeholder="Search companies, directors..."
+      [value]="searchTerm()"
+      (input)="onSearch($event)"
+      class="w-full rounded-lg border border-slate-200 bg-white py-2.5 pl-10 pr-4 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+    />
+  </section>
+
+  <!-- KPI Cards -->
+  <section class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    @for (kpi of kpis(); track kpi.label) {
+      <article class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div class="flex items-start justify-between">
+          <div>
+            <p class="text-sm font-medium text-slate-500">
+              {{ kpi.label }}
+            </p>
+            <p class="mt-2 text-3xl font-semibold text-slate-900">
+              {{ kpi.value }}
+            </p>
+          </div>
+
+          <div
+            class="flex size-11 items-center justify-center rounded-lg"
+            [class]="kpi.iconWrapClass"
+          >
+            <ng-icon [name]="kpi.icon" class="text-xl" />
+          </div>
+        </div>
+
+        <div class="mt-4 flex flex-wrap items-center gap-2">
+          @if (kpi.chip) {
+            <span
+              class="rounded-full border px-2.5 py-1 text-xs font-medium"
+              [class]="kpi.chipClass"
+            >
+              {{ kpi.chip }}
+            </span>
+          }
+
+          <span class="text-xs text-slate-500">
+            {{ kpi.caption }}
+          </span>
+        </div>
+      </article>
+    }
+  </section>
+
+  <!-- Company Dossier -->
+  <section class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+    <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 p-5">
+      <div class="flex items-center gap-3">
+        <div class="flex size-12 items-center justify-center rounded-lg bg-blue-50 font-semibold text-blue-700">
+          {{ company().initials }}
+        </div>
+
+        <div>
+          <h2 class="font-semibold text-slate-900">
+            {{ company().name }}
+          </h2>
+          <p class="mt-1 text-sm text-slate-500">
+            {{ company().subtitle }}
+          </p>
+        </div>
+      </div>
+
+      <button
+        type="button"
+        (click)="openDossier()"
+        class="flex items-center gap-2 text-sm font-medium text-blue-600 hover:text-blue-800"
+      >
+        View Dossier
+        <ng-icon name="lucideArrowRight" />
+      </button>
+    </div>
+
+    <div class="grid grid-cols-1 gap-6 p-5 sm:grid-cols-2 lg:grid-cols-3">
+      <div>
+        <p class="text-xs text-slate-500">Corporate Identification Number</p>
+        <p class="mt-1 text-sm font-medium text-slate-900">{{ company().cin }}</p>
+      </div>
+
+      <div>
+        <p class="text-xs text-slate-500">Registration Type</p>
+        <p class="mt-1 text-sm font-medium text-slate-900">{{ company().registration }}</p>
+      </div>
+
+      <div>
+        <p class="text-xs text-slate-500">Date of Incorporation</p>
+        <p class="mt-1 text-sm font-medium text-slate-900">{{ company().incorporation }}</p>
+      </div>
+
+      <div>
+        <p class="text-xs text-slate-500">Headquarters</p>
+        <p class="mt-1 flex items-center gap-2 text-sm font-medium text-slate-900">
+          <ng-icon name="lucideGlobe" class="text-slate-400" />
+          {{ company().headquarters }}
+        </p>
+      </div>
+
+      <div>
+        <p class="text-xs text-slate-500">Relationship</p>
+        <p class="mt-1 text-sm font-medium text-slate-900">{{ company().relationship }}</p>
+      </div>
+
+      <div>
+        <p class="text-xs text-slate-500">Group Affiliation</p>
+        <p class="mt-1 text-sm font-medium text-slate-900">{{ company().affiliation }}</p>
+      </div>
+
+      <div class="sm:col-span-2 lg:col-span-3">
+        <p class="text-xs text-slate-500">Single Point of Contact</p>
+        <p class="mt-1 text-sm font-medium text-slate-900">{{ company().spoc }}</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Board Movements -->
+  <section class="grid grid-cols-1 gap-5 lg:grid-cols-2">
+
+    <!-- Additions -->
+    <article class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+      <div class="mb-5 flex items-center justify-between">
+        <div>
+          <h2 class="font-semibold text-slate-900">Board Additions</h2>
+          <p class="mt-1 text-sm text-slate-500">Recent appointments</p>
+        </div>
+
+        <span class="rounded-full bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700">
+          {{ additions().length }} Additions
+        </span>
+      </div>
+
+      <div class="space-y-4">
+        @for (person of additions(); track person.name) {
+          <div class="flex items-start gap-3">
+            <div class="flex size-10 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-sm font-semibold text-emerald-700">
+              {{ person.initials }}
+            </div>
+
+            <div class="min-w-0 flex-1">
+              <p class="text-sm font-medium text-slate-900">{{ person.name }}</p>
+              <p class="mt-1 text-xs text-slate-500">{{ person.detail }}</p>
+              <p class="mt-1 text-xs text-slate-400">{{ person.date }}</p>
+            </div>
+          </div>
+        }
+      </div>
+    </article>
+
+    <!-- Cessations -->
+    <article class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+      <div class="mb-5 flex items-center justify-between">
+        <div>
+          <h2 class="font-semibold text-slate-900">Board Cessations</h2>
+          <p class="mt-1 text-sm text-slate-500">Recent cessations</p>
+        </div>
+
+        <span class="rounded-full bg-orange-50 px-3 py-1 text-xs font-medium text-orange-700">
+          {{ cessations().length }} Cessations
+        </span>
+      </div>
+
+      <div class="space-y-4">
+        @for (person of cessations(); track person.name) {
+          <div class="flex items-start gap-3">
+            <div class="flex size-10 shrink-0 items-center justify-center rounded-full bg-orange-50 text-sm font-semibold text-orange-700">
+              {{ person.initials }}
+            </div>
+
+            <div class="min-w-0 flex-1">
+              <p class="text-sm font-medium text-slate-900">{{ person.name }}</p>
+              <p class="mt-1 text-xs text-slate-500">{{ person.detail }}</p>
+              <p class="mt-1 text-xs text-slate-400">{{ person.date }}</p>
+            </div>
+          </div>
+        }
+      </div>
+    </article>
+  </section>
+
+  <!-- Submission Updates -->
+  <section class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+    <div class="mb-5">
+      <h2 class="font-semibold text-slate-900">Recent Submission Updates</h2>
+      <p class="mt-1 text-sm text-slate-500">
+        Latest company profile confirmations
+      </p>
+    </div>
+
+    <div class="overflow-x-auto">
+      <table class="w-full min-w-[600px] text-left text-sm">
+        <thead>
+          <tr class="border-b border-slate-100 text-xs text-slate-500">
+            <th class="pb-3 font-medium">Name</th>
+            <th class="pb-3 font-medium">Email</th>
+            <th class="pb-3 font-medium">Confirmed On</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          @for (submission of submissions(); track submission.email) {
+            <tr class="border-b border-slate-50 last:border-0">
+              <td class="py-4 font-medium text-slate-900">{{ submission.name }}</td>
+              <td class="py-4 text-slate-600">{{ submission.email }}</td>
+              <td class="py-4 text-slate-500">{{ submission.confirmedOn }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Mandatory Confirmation -->
+  <section class="rounded-xl border border-blue-100 bg-blue-50/50 p-5">
+    <div class="mb-4">
+      <h2 class="font-semibold text-slate-900">Mandatory Cycle Confirmation</h2>
+      <p class="mt-1 text-sm text-slate-500">
+        Review and certify the information for {{ cycle }}.
+      </p>
+    </div>
+
+    <div class="space-y-3">
+      <label class="flex cursor-pointer items-center gap-3 text-sm text-slate-700">
+        <input
+          type="checkbox"
+          [checked]="dataCertified()"
+          (change)="dataCertified.set($any($event.target).checked)"
+          class="size-4 rounded border-slate-300 accent-blue-600"
+        />
+        I certify that the company data is accurate.
+      </label>
+
+      <label class="flex cursor-pointer items-center gap-3 text-sm text-slate-700">
+        <input
+          type="checkbox"
+          [checked]="profileCertified()"
+          (change)="profileCertified.set($any($event.target).checked)"
+          class="size-4 rounded border-slate-300 accent-blue-600"
+        />
+        I certify that the company profile is up to date.
+      </label>
+    </div>
+
+    <div class="mt-5 flex flex-wrap items-center justify-between gap-3">
+      <p class="text-xs text-slate-500">
+        Both confirmations are required before submission.
+      </p>
+
+      <button
+        type="button"
+        [disabled]="!canConfirm()"
+        (click)="confirmAndSeal()"
+        class="rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-40"
+      >
+        Confirm & Seal
+      </button>
+    </div>
+  </section>
+
+</div>
