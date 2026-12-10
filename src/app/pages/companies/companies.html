@@ -1,1 +1,125 @@
-<p>companies works!</p>
+<div class="min-h-screen space-y-6 bg-background p-6 text-foreground">
+
+  <!-- Header -->
+  <section class="flex flex-wrap items-center justify-between gap-4">
+    <div>
+      <h1 class="text-2xl font-semibold tracking-tight text-foreground">
+        Companies List
+      </h1>
+      <p class="mt-1 text-sm text-muted-foreground">
+        Directory of entities mapped across Tata Group corporate structure
+      </p>
+    </div>
+
+    <div class="flex items-center gap-3">
+      <button
+        type="button"
+        (click)="exportList()"
+        class="flex items-center gap-2 rounded-lg border border-border bg-card px-4 py-2 text-sm font-medium text-foreground hover:bg-accent hover:text-accent-foreground"
+      >
+        <ng-icon name="lucideDownload" />
+        Export List
+      </button>
+
+      <button
+        type="button"
+        (click)="addCompany()"
+        class="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
+      >
+        <ng-icon name="lucidePlus" />
+        Add New Company
+      </button>
+    </div>
+  </section>
+
+  <!-- Search -->
+  <section class="relative max-w-xl">
+    <ng-icon
+      name="lucideSearch"
+      class="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+    />
+
+    <input
+      type="search"
+      placeholder="Search Companies"
+      aria-label="Search Companies"
+      [value]="searchTerm()"
+      (input)="onSearch($event)"
+      class="w-full rounded-lg border border-border bg-card py-2.5 pl-10 pr-4 text-sm text-foreground outline-none placeholder:text-muted-foreground focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
+    />
+  </section>
+
+  <!-- Registered Entities -->
+  <section class="overflow-hidden rounded-xl border border-border bg-card text-card-foreground shadow-sm">
+    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-border p-5">
+      <h2 class="text-sm font-semibold uppercase tracking-wide text-foreground">
+        Registered Entities
+      </h2>
+      <span class="rounded-full bg-blue-500/10 px-3 py-1 text-xs font-medium text-blue-700 dark:text-blue-300">
+        {{ filteredCompanies().length }} of {{ companies().length }}
+      </span>
+    </div>
+
+    <div class="overflow-x-auto">
+      <table class="w-full min-w-[900px] text-left text-sm">
+        <thead>
+          <tr class="border-b border-border bg-muted/50 text-xs uppercase tracking-wide text-muted-foreground">
+            <th class="px-5 py-3 font-semibold">Company Name</th>
+            <th class="px-5 py-3 font-semibold">Company Type</th>
+            <th class="px-5 py-3 font-semibold">Affiliated Tata Company</th>
+            <th class="px-5 py-3 font-semibold">Vertical</th>
+            <th class="px-5 py-3 font-semibold">Registration</th>
+            <th class="px-5 py-3 font-semibold">Status</th>
+            <th class="px-5 py-3 text-right font-semibold">Action</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          @for (company of filteredCompanies(); track company.cin) {
+            <tr class="border-b border-border/60 last:border-0 hover:bg-muted/40">
+              <td class="px-5 py-4">
+                <p class="font-semibold text-foreground">{{ company.name }}</p>
+                <p class="mt-1 font-mono text-xs text-muted-foreground">{{ company.cin }}</p>
+              </td>
+
+              <td class="px-5 py-4 text-foreground">{{ company.type }}</td>
+
+              <td class="px-5 py-4 text-muted-foreground">{{ company.affiliatedCompany }}</td>
+
+              <td class="px-5 py-4 text-muted-foreground">{{ company.vertical }}</td>
+
+              <td class="px-5 py-4 text-muted-foreground">{{ company.registration }}</td>
+
+              <td class="px-5 py-4">
+                <span
+                  class="rounded-md border px-2 py-0.5 text-xs font-medium"
+                  [class]="statusClass[company.status]"
+                >
+                  {{ company.status }}
+                </span>
+              </td>
+
+              <td class="px-5 py-4 text-right">
+                <button
+                  type="button"
+                  (click)="viewDossier(company)"
+                  class="inline-flex items-center gap-1.5 whitespace-nowrap text-sm font-medium text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300"
+                >
+                  View Dossier
+                  <ng-icon name="lucideArrowRight" />
+                </button>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="7" class="px-5 py-12 text-center text-sm text-muted-foreground">
+                No companies match "{{ searchTerm() }}".
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+</div>

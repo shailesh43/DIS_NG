@@ -1,4 +1,3 @@
-
 import {
   ChangeDetectionStrategy,
   Component,
@@ -79,41 +78,43 @@ export interface SubmissionUpdate {
 export class Home {
   // Header
   readonly user = {
-    initials: 'SD',
-    name: 'Shivshankar Dube',
+    initials: 'SS',
+    name: 'Shailesh Sathe',
     company: 'The Tata Power Company Ltd.',
   };
 
   readonly searchTerm = signal('');
 
-  // KPI cards
+  // KPI cards (blue / green / orange shades with dark-mode variants)
   readonly kpis = signal<KpiCard[]>([
     {
       label: 'Total Directors',
       value: 22,
       chip: 'All Verified',
-      chipClass: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+      chipClass:
+        'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400',
       caption: '100% active DIN verification',
       icon: 'lucideUsers',
-      iconWrapClass: 'bg-blue-50 text-blue-600',
+      iconWrapClass: 'bg-blue-500/10 text-blue-600 dark:text-blue-400',
     },
     {
       label: 'Total Companies',
       value: 25,
       chip: 'Active Entities',
-      chipClass: 'bg-blue-50 text-blue-700 border-blue-200',
+      chipClass:
+        'border-blue-500/30 bg-blue-500/10 text-blue-700 dark:text-blue-300',
       caption: '496 Total Associated Group',
       icon: 'lucideBuilding2',
-      iconWrapClass: 'bg-blue-50 text-blue-600',
+      iconWrapClass: 'bg-blue-500/10 text-blue-600 dark:text-blue-400',
     },
     {
       label: 'Board Additions',
       value: 0,
       chip: 'Pending',
-      chipClass: 'bg-slate-100 text-slate-600 border-slate-200',
+      chipClass: 'border-border bg-muted text-muted-foreground',
       caption: 'All appointments filed',
       icon: 'lucideUserPlus',
-      iconWrapClass: 'bg-emerald-50 text-emerald-600',
+      iconWrapClass: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400',
     },
     {
       label: 'Board Cessations',
@@ -122,7 +123,7 @@ export class Home {
       chipClass: '',
       caption: 'Ceased in current cycle',
       icon: 'lucideUserMinus',
-      iconWrapClass: 'bg-orange-50 text-orange-600',
+      iconWrapClass: 'bg-orange-500/10 text-orange-600 dark:text-orange-400',
     },
   ]);
 

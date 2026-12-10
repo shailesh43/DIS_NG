@@ -9,7 +9,7 @@ export const routes: Routes = [
   {
     path: 'companies',
     loadComponent: () =>
-      import('./pages/companies/companies').then((m) => m.Companies),
+      import('./pages/companies/companies').then((m) => m.CompaniesList),
   },
   {
     path: 'directors',
