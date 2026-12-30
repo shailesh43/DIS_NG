@@ -1,8 +1,10 @@
 import { Component, inject, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
+import { MsalService } from '@azure/msal-angular';
 
 import { HlmSidebarImports } from '@spartan-ng/helm/sidebar';
 import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
+import { UserService } from './user.service';
 
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
@@ -209,13 +211,10 @@ import { ThemeService, ThemeMode } from './theme.service';
 })
 export class AppSidebar {
   protected readonly theme = inject(ThemeService);
+  private readonly auth = inject(MsalService);
 
   // Replace with your real auth service / user state
-  protected readonly user = signal({
-    name: 'Shailesh Sathe',
-    email: 'shailesh.sathe@tatapower.com',
-    role: 'Admin',
-  });
+  protected readonly user = inject(UserService).user;
 
   protected readonly THEME_OPTIONS: { value: ThemeMode; label: string; icon: string }[] = [
     { value: 'light', label: 'Light', icon: 'lucideSun' },
@@ -233,8 +232,10 @@ export class AppSidebar {
   }
 
   protected logout() {
-    // TODO: call your auth service, then navigate to /login
-    console.log('Logging out');
+    this.auth.logoutRedirect({
+      account: this.auth.instance.getActiveAccount(),
+      postLogoutRedirectUri: window.location.origin + '/',
+    });
   }
 
   protected readonly NAV_ITEMS = [

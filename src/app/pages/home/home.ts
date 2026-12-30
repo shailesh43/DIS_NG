@@ -5,6 +5,9 @@ import {
   signal,
 } from '@angular/core';
 
+import { inject } from '@angular/core'; // add to your existing @angular/core import
+import { UserService } from '../../user.service';
+
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
   lucideArrowRight,
@@ -77,16 +80,12 @@ export interface SubmissionUpdate {
 })
 export class Home {
   // Header
-  readonly user = {
-    initials: 'SS',
-    name: 'Shailesh Sathe',
-    company: 'The Tata Power Company Ltd.',
-  };
+  protected readonly user = inject(UserService).user;
 
   readonly searchTerm = signal('');
 
   // KPI cards (blue / green / orange shades with dark-mode variants)
-  readonly kpis = signal<KpiCard[]>([
+  readonly kpis = signal<KpiCard[]>([ 
     {
       label: 'Total Directors',
       value: 22,

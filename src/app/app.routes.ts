@@ -14,7 +14,12 @@ export const routes: Routes = [
   {
     path: 'directors',
     loadComponent: () =>
-      import('./pages/directors/directors').then((m) => m.Directors),
+      import('./pages/directors/directors').then((m) => m.DirectorsList),
+  },
+  {
+    path: 'directors/:din',
+    loadComponent: () =>
+      import('./pages/directors/directors-profile').then((m) => m.DirectorProfile),
   },
   {
     path: 'my-directors',
